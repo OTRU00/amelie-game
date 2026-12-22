@@ -22,6 +22,7 @@ body.full{--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px)
 body.rot{--il:env(safe-area-inset-top,0px);--ir:env(safe-area-inset-bottom,0px)}
 body.full #w{padding:0 var(--ir) 0 var(--il);max-width:none}
 body.full:not(.rot) #w{height:100dvh;position:relative}
+body.full canvas{display:block}
 body.full canvas{flex:1;height:100%;border-radius:0}
 body.full #w>small{display:none}
 body.full #pad{display:contents}
@@ -165,7 +166,7 @@ addEventListener('keydown',e=>{const k=e.key;if(k=='ArrowLeft'||k=='a')K.l=1;if(
 addEventListener('keyup',e=>{const k=e.key;if(k=='ArrowLeft'||k=='a')K.l=0;if(k=='ArrowRight'||k=='d')K.r=0});
 function hold(id,f){const b=document.getElementById(id);['pointerdown'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();f(1)}));['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,e=>{f(0)}))}
 hold('bj',v=>{if(v)K.jp=1});hold('ba',v=>{if(v)K.at=1});
-function fit(){const full=innerWidth>innerHeight||document.body.classList.contains('rot');document.body.classList.toggle('full',full);const d=Math.min(devicePixelRatio||1,2),cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);Z=full?1.08:1;VH=450/Z;S=cv.height/VH;VW=cv.width/S;if(!full)camY=0}
+function fit(){const full=innerWidth>innerHeight||document.body.classList.contains('rot');document.body.classList.toggle('full',full);const d=Math.min(devicePixelRatio||1,2);let cw=cv.clientWidth,ch=cv.clientHeight;if(full){cw=innerWidth;ch=innerHeight;cv.style.width=cw+'px';cv.style.height=ch+'px';}if(!cw||!ch)return;cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);Z=full?1.08:1;VH=450/Z;S=cv.height/VH;VW=cv.width/S;if(!full)camY=0}
 const rb=document.getElementById('brot');rb.onclick=()=>{if(innerWidth>innerHeight)return;document.body.classList.toggle('rot');fit()};
 addEventListener('resize',()=>{if(innerWidth>innerHeight)document.body.classList.remove('rot');fit()});addEventListener('orientationchange',()=>setTimeout(fit,200));addEventListener('load',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);fit();setTimeout(fit,150);setTimeout(fit,600);setTimeout(fit,1500);
 const MSG='Su iPhone: apri il link in Safari, tocca Condividi e poi Aggiungi alla schermata Home per giocare a schermo intero come un app.';
