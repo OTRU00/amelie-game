@@ -69,7 +69,7 @@ body.full #sel small{display:none}
 
 #stage{position:relative;container-type:inline-size}
 #menu .go{position:absolute;left:43.52%;top:84.07%;width:17.20%;height:7.20%;transform:none;margin:0;padding:0;border:2px solid #fff;border-radius:10px;background:rgba(255,210,58,.92);color:#3a1a2c;font-weight:900;font-size:clamp(10px,3.25cqw,40px);letter-spacing:1px;box-shadow:0 2px 0 #b8307a;display:flex;align-items:center;justify-content:center;line-height:1}
-#menu .go:active{transform:scale(.96)}
+#menu .go:active{opacity:.75}
 #pick{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:env(safe-area-inset-top,0px) 12px env(safe-area-inset-bottom,0px);background:linear-gradient(160deg,#2a1466,#7a2a7a);color:#fff;text-align:center}
 #pick.hide{display:none}
 #pick h2{margin:0;font-size:clamp(20px,4.5vw,36px);letter-spacing:2px;text-shadow:0 3px 0 #b8307a}
@@ -97,7 +97,7 @@ body.full #sel small{display:none}
 
 #menu{background:#000}
 #stage{background:#000!important}
-@media (orientation:landscape){#stage{width:calc(100vh * 0.5405)!important;height:100vh!important;aspect-ratio:auto!important;background-size:100% 100%!important}}
+
 #stage{pointer-events:none}#stage .go,#stage .rnd,#stage .card,#stage button{pointer-events:auto}
 @media (orientation:landscape){#pick{zoom:.8}}
 #menu .ttl{top:8%;width:min(96%,calc(min(44vh,90vw) * 1.335))}
@@ -178,9 +178,6 @@ cv.addEventListener('pointerdown',()=>{if(state=='win'||state=='over')showMenu()
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 let AC;function initA(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
 addEventListener('pointerdown',initA);addEventListener('keydown',initA);
-let __skipBtn=null,__ours=false;
-addEventListener('pointerup',e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const bt=el&&el.closest&&el.closest('#menu button,#pick button');if(bt&&!bt.disabled){__skipBtn=bt;setTimeout(()=>{__skipBtn=null},450);__ours=true;bt.click();__ours=false}},true);
-addEventListener('click',e=>{if(__ours)return;if(__skipBtn){e.stopPropagation();e.preventDefault()}},true);
 function sfx(fr,d){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=fr;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 function burst(x,y,c,n){for(let i=0;i<n;i++)P.push({x:x,y:y,vx:(Math.random()-.5)*6,vy:-Math.random()*5,l:25+Math.random()*15,c:c})}
 function update(){
@@ -340,10 +337,10 @@ cardsEl.innerHTML='<div id="sqname"></div><div class="car"><button class="arr" i
 window.renderSq=()=>{document.getElementById('sqimg').src=(ci===0?MIRA_IMG:ci===1?RUMI_IMG:ZOEY_IMG);document.getElementById('sqname').textContent=['MIRA','RUMI','ZOEY'][ci];pk.classList.toggle('rumi',ci===1)};
 document.getElementById('prevc').onclick=()=>pick((ci+2)%3);
 document.getElementById('nextc').onclick=()=>pick((ci+1)%3);
-function showMenu(){state='menu';pk.classList.add('hide');menu.classList.remove('hide')}
+function fitStage(){const st=document.getElementById('stage');if(!st)return;const W=innerWidth,H=innerHeight;if(W>H){st.style.height=H+'px';st.style.width=Math.round(H*0.5405)+'px';st.style.aspectRatio='auto';st.style.backgroundSize='100% 100%';}else{st.style.height='';st.style.width='';st.style.aspectRatio='';st.style.backgroundSize='';}}addEventListener('resize',fitStage);addEventListener('load',fitStage);function showMenu(){state='menu';pk.classList.add('hide');menu.classList.remove('hide');fitStage()}
 function showPick(){state='pick';menu.classList.add('hide');pk.classList.remove('hide');pick(ci)}
 function startGame(){pk.classList.add('hide');menu.classList.add('hide');reset(true);tf=1;atk=0;cool=0;P=[];camY=0}
-document.getElementById('mgo').onclick=showPick;
+document.getElementById('mgo').onclick=showPick;fitStage();setTimeout(fitStage,200);setTimeout(fitStage,800);
 document.getElementById('pback').onclick=showMenu;
 document.getElementById('pgo').onclick=startGame;
 const st=document.getElementById('stick'),kn=document.getElementById('kn');
