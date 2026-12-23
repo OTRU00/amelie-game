@@ -97,6 +97,9 @@ body.full #sel small{display:none}
 
 #menu{background:#000}
 #stage{background:#000!important}
+@media (orientation:landscape){#stage{width:calc(100vh * 0.5405)!important;height:100vh!important;aspect-ratio:auto!important;background-size:100% 100%!important}}
+#stage{pointer-events:none}#stage .go,#stage .rnd,#stage .card,#stage button{pointer-events:auto}
+@media (orientation:landscape){#pick{zoom:.8}}
 #menu .ttl{top:8%;width:min(96%,calc(min(44vh,90vw) * 1.335))}
 #menu .go{left:50%;top:84%;width:56%;height:8%;transform:translate(-50%,0);font-size:clamp(18px,6vw,38px);letter-spacing:3px}
 
@@ -175,6 +178,9 @@ cv.addEventListener('pointerdown',()=>{if(state=='win'||state=='over')showMenu()
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 let AC;function initA(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
 addEventListener('pointerdown',initA);addEventListener('keydown',initA);
+let __skipBtn=null,__ours=false;
+addEventListener('pointerup',e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const bt=el&&el.closest&&el.closest('#menu button,#pick button');if(bt&&!bt.disabled){__skipBtn=bt;setTimeout(()=>{__skipBtn=null},450);__ours=true;bt.click();__ours=false}},true);
+addEventListener('click',e=>{if(__ours)return;if(__skipBtn){e.stopPropagation();e.preventDefault()}},true);
 function sfx(fr,d){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=fr;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 function burst(x,y,c,n){for(let i=0;i<n;i++)P.push({x:x,y:y,vx:(Math.random()-.5)*6,vy:-Math.random()*5,l:25+Math.random()*15,c:c})}
 function update(){
